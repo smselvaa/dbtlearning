@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Cleaned customer records from the customers seed."
+    columns:
+      - name: customer_id
+        description: "Unique identifier for a customer."
+        tests:
+          - not_null
+          - unique
+      - name: email
+        tests:
+          - not_null
+
+  - name: stg_orders
+    description: "Cleaned order records from the orders seed."
+    columns:
+      - name: order_id
+        description: "Unique identifier for an order."
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'returned', 'cancelled']
+
+  - name: dim_customers
+    description: "One row per customer, with order counts and completed spend."
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+
+  - name: fct_orders
+    description: "Order-level reporting table joined to customer attributes."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
